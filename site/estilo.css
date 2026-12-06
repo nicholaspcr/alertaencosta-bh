@@ -26,7 +26,7 @@ body {
 }
 
 a { color: var(--link); }
-a:focus-visible, select:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+a:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 
 .topo h1 { margin: 16px 0 0; font-size: 1.6rem; }
 .subtitulo { margin: 0 0 12px; color: var(--suave); }
@@ -84,6 +84,11 @@ select {
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { border-bottom: 1px solid var(--borda); padding: 4px 6px; text-align: left; }
 .tabela-rolavel { overflow-x: auto; }
+
+.comparacao { margin-top: 24px; }
+.comparacao summary { cursor: pointer; font-weight: 600; min-height: 48px; padding: 12px 0; }
+.comparacao caption { text-align: left; color: var(--suave); font-size: 0.9rem; padding: 4px 0; }
+.comparacao th[scope="row"] { font-weight: 400; }
 
 @media (min-width: 560px) {
   .evidencias { grid-template-columns: 14rem 1fr; }

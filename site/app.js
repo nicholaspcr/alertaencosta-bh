@@ -101,6 +101,36 @@ function mostrarProcedencia(dados) {
   el("atribuicao").textContent = dados.atribuicao;
 }
 
+const textoChuvaCurto = (mm) => (mm === null || mm === undefined ? "—" : `${mm.toLocaleString("pt-BR")} mm`);
+
+function celula(tag, texto) {
+  const c = document.createElement(tag);
+  c.textContent = texto;
+  return c;
+}
+
+function linhaComparacao(r) {
+  const calculado = r.estado === "calculado";
+  const nome = celula("th", r.regional);
+  nome.scope = "row";
+  const tr = document.createElement("tr");
+  tr.replaceChildren(
+    nome,
+    celula("td", calculado ? r.nivel : "dados insuficientes"),
+    celula("td", textoChuvaCurto(r.chuva_72h_mm)),
+  );
+  return tr;
+}
+
+function mostrarComparacao(dados) {
+  const agora = Date.now();
+  const linhas = [...dados.regionais]
+    .sort((a, b) => a.regional.localeCompare(b.regional, "pt-BR"))
+    .map((r) => linhaComparacao(comIdadeConferida(r, dados.idade_maxima_horas, agora)));
+  el("linhas-comparacao").replaceChildren(...linhas);
+  el("comparacao").hidden = false;
+}
+
 function preencherLista(dados) {
   const select = el("regional");
   const opcoes = dados.regionais.map((r) => {
@@ -136,6 +166,7 @@ async function iniciar() {
     }
     const dados = await resposta.json();
     preencherLista(dados);
+    mostrarComparacao(dados);
     mostrarProcedencia(dados);
   } catch {
     const erro = el("erro");
