@@ -28,6 +28,31 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 - **Falha de coleta não derruba a execução:** o passo de estimativa pode falhar sem falhar a execução; nesse caso nada é publicado e a página mantém a última estimativa (RNF03). A linha de log com `"sucesso": false` continua registrando a falha (RF07).
 - **Tentativa a cada hora (15/11/2026):** a coleta passou de 3 em 3 horas para toda hora. Cada execução roda num runner com outro IP, então mais execuções dão mais chances de passar pelo bloqueio do Open-Meteo. O GitHub também atrasa e descarta parte dos agendamentos (cerca de 3 execuções por dia em vez de 8 entre 08 e 12/11). São até 48 chamadas por dia, bem abaixo do limite de 10.000. A Arquitetura previa 3 horas; a estimativa continua sendo recalculada sempre que a coleta funciona.
 - **Alerta só quando importa:** depois de uma coleta com falha, a execução confere a idade da página publicada e falha se ela passar de 24 horas, um dia antes de a página passar sozinha a "dados insuficientes" (48 h).
+- **Balanço de 07/11 a 06/12/2026:** 84 execuções com linha de log (79 agendadas e 5 manuais). A coleta funcionou em 66 (79%) e falhou em 18. Das 66, 5 calcularam a estimativa mas não publicaram, por erro do próprio GitHub Pages no passo de publicação ("No artifacts named github-pages"). Mesmo com o agendamento de hora em hora, o GitHub executou cerca de 3 por dia, e só 1 por dia entre 30/11 e 03/12.
+- **Página parada de 30/11 a 04/12/2026:** sem publicação entre 30/11 03h25 UTC e 04/12 14h48 UTC (cerca de 107 h), pela soma de falhas de publicação do GitHub, falhas de coleta do Open-Meteo e poucas execuções agendadas. A página continuou no ar e, pela regra do navegador, ficou em "dados insuficientes" depois de 48 h. O alerta por e-mail disparou em 01, 03 e 04/12. Nenhuma recarga manual foi feita no período. Para a próxima entrega: repetir a publicação quando o GitHub falhar e disparar a recarga manual assim que o e-mail chegar.
+
+## Comparação com os pluviômetros do INMET (D-09, 06/12/2026)
+
+- **Fonte:** arquivos anuais do INMET de 2021 a 2025 (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`), estações A521 e F501. O download exige User-Agent de navegador. Os arquivos não ficam no repositório; sha256 dos ZIPs baixados em 06/12/2026:
+  - 2021: `360e53e612cf30473371d76b520585f8cd34e61d0d2185e3afe1206ce949433b`
+  - 2022: `292d997e0589486404827055f887327732f11d0bed9b5507952e6cad9bea286b`
+  - 2023: `b17391392cc1219151977cc2c46a7ab24368d821fd780311da9fff62a627bfd8`
+  - 2024: `0a7f89de57427f79b6f82943b2f7f2e932202d9253e34bf25629ed088d108ae7`
+  - 2025: `14988d0b736ba969b48881589f602f3a6d7e97b95bd1de934456851fdac2cb89`
+- **Método:** total diário no dia local, somando os rótulos horários de 01h00 a 24h00 (mesma convenção (T−1 h, T] dos dois lados). Só entram dias com as 24 horas lidas no pluviômetro; hora ausente nunca vira zero. Dia de chuva forte: 30 mm ou mais no pluviômetro.
+- **Resultado:**
+
+  | ponto | período | dias | correlação | diferença média (mm/dia) | total do modelo / medido | dias fortes | total nos dias fortes |
+  |---|---|---|---|---|---|---|---|
+  | A521 | ano todo | 1815 | 0,63 | −0,65 | 83% | 70 | 43% |
+  | A521 | chuvoso | 903 | 0,60 | −1,23 | 83% | 67 | 45% |
+  | A521 | seco | 912 | 0,48 | −0,07 | 88% | 3 | 17% |
+  | F501 | ano todo | 1808 | 0,61 | −1,02 | 77% | 84 | 38% |
+  | F501 | chuvoso | 897 | 0,56 | −1,88 | 77% | 81 | 38% |
+  | F501 | seco | 911 | 0,51 | −0,18 | 78% | 3 | 27% |
+
+- **Leitura do time:** a chuva do modelo acompanha a do pluviômetro de forma moderada e fica abaixo dela, sobretudo nos dias de chuva forte, quando marca cerca de 40% do medido. A versão vigente é o baseline, então a probabilidade não depende da chuva; o efeito hoje está na chuva exibida, que subestima temporais. A página passa a dizer isso junto da chuva, e a "Como funciona" publica o resultado. Antes de um modelo com chuva ir ao ar, o time deve rever as faixas de 72 h e o limite de "acima do máximo histórico" à luz desse resultado.
+- **Reprodução:** `make comparacao ARQUIVOS="<csv da A521 e da F501 de cada ano>"` grava `dados/comparacao_inmet.txt`; `make pagina` refaz `site/como-funciona.json` sem mudar a versão vigente.
 
 ## Mapeamento regional → ponto de chuva (A CONFIRMAR)
 
@@ -49,6 +74,5 @@ Treino com 5.877 vistorias (2021–2024) e teste com 1.342 (2025). No teste: bas
 
 ## Pendências do time
 
-- Canal de contato público (RF10): definir e preencher `CONTATO` em `alertaencosta/config.py`.
+- Canal de contato (RF10): publicado em 06/12/2026 como as Issues do repositório no GitHub, que são públicas, gratuitas e não expõem e-mail pessoal. Exige conta no GitHub, o que é uma barreira para moradores; reavaliar com os leitores externos. Falta o teste de envio e resposta (TU-14).
 - Conferir o canal da URBEL na página (hoje: telefone 156 da Prefeitura).
-- Comparação com os pluviômetros do INMET (D-09): gravar o resultado em `dados/comparacao_inmet.txt` antes da publicação.

@@ -34,6 +34,8 @@ make testes        # testes sem rede, com dados sintéticos e respostas gravadas
 
 **Recarga manual da chuva (RF07).** Se a execução agendada falhar, dispare o workflow `estimativas` pela aba Actions (`workflow_dispatch`). Para conferir localmente: `make estimar` e `make site`.
 
+**Comparação com o INMET (D-09).** Baixe os arquivos anuais do INMET (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`), extraia os CSVs da A521 e da F501 e rode `make comparacao ARQUIVOS="arquivo1.CSV arquivo2.CSV ..."`. Depois, `make pagina` atualiza a "Como funciona" sem mudar a versão vigente.
+
 **Série histórica de chuva.** `make ingestao` baixa de novo a série de 2020-12 a 2025 e grava o hash em `dados/chuva/metadados.json`. Rode antes de um retreino com período novo.
 
 ## Publicação no GitHub Pages
