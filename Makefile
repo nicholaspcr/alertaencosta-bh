@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: instalar testes ingestao treino publicar comparacao estimar site lote
+.PHONY: instalar testes ingestao treino publicar pagina comparacao estimar site lote
 
 instalar:
 	python3.13 -m venv .venv
@@ -17,6 +17,9 @@ treino:
 
 publicar:
 	$(PY) -m alertaencosta.publicar $(VERSAO)
+
+pagina:
+	$(PY) -m alertaencosta.publicar --pagina
 
 comparacao:
 	$(PY) -m alertaencosta.comparacao_inmet $(ARQUIVOS)

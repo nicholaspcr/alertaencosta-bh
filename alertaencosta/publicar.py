@@ -33,27 +33,32 @@ def _comparacao_inmet() -> str | None:
     return arquivo.read_text(encoding="utf-8").strip() if arquivo.exists() else None
 
 
+def gerar_pagina(pasta_modelos: Path = config.DIR_MODELOS,
+                 pasta_site: Path = config.DIR_SITE) -> Path:
+    versao = versoes.carregar_vigente(pasta_modelos)
+    dados = dados_como_funciona(versao, versoes.ler_historico(pasta_modelos))
+    destino = pasta_site / "como-funciona.json"
+    destino.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return destino
+
+
 def publicar(id_versao: str, pasta_modelos: Path = config.DIR_MODELOS,
              pasta_site: Path = config.DIR_SITE) -> Path:
-    historico = versoes.publicar(id_versao, pasta_modelos)
-    versao = versoes.carregar(id_versao, pasta_modelos)
-    destino = pasta_site / "como-funciona.json"
-    destino.write_text(json.dumps(dados_como_funciona(versao, historico), ensure_ascii=False, indent=1)
-                       + "\n", encoding="utf-8")
-    return destino
+    versoes.publicar(id_versao, pasta_modelos)
+    return gerar_pagina(pasta_modelos, pasta_site)
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 1:
-        print("uso: python -m alertaencosta.publicar <id-da-versao>", file=sys.stderr)
+        print("uso: python -m alertaencosta.publicar <id-da-versao> | --pagina", file=sys.stderr)
         return 2
     try:
-        destino = publicar(argv[0])
+        destino = gerar_pagina() if argv[0] == "--pagina" else publicar(argv[0])
     except versoes.ErroVersao as erro:
         print(f"Publicação recusada: {erro}", file=sys.stderr)
         return 1
-    print(f"Versão vigente: {argv[0]}. Gerado {destino.relative_to(config.RAIZ)}. "
+    print(f"Versão vigente: {versoes.id_vigente()}. Gerado {destino.relative_to(config.RAIZ)}. "
           "Faça commit e dispare o workflow 'estimativas' para atualizar a página.")
     return 0
 

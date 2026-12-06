@@ -125,3 +125,19 @@ def test_publicar_versao_inexistente(tmp_path):
         versoes.publicar("modelo-1900.01.01", tmp_path)
     assert not (tmp_path / "VIGENTE").exists()
     assert publicar.main([]) == 2
+
+
+def test_gerar_pagina_mantem_historico_e_traz_comparacao(versao_treinada, ambiente_sintetico, tmp_path,
+                                                         monkeypatch):
+    versao, _ = versao_treinada
+    pasta = tmp_path / "modelos"
+    shutil.copytree(ambiente_sintetico["modelos"] / versao.id, pasta / versao.id)
+    (tmp_path / "site").mkdir()
+    publicar.publicar(versao.id, pasta, tmp_path / "site")
+    comparacao = tmp_path / "comparacao_inmet.txt"
+    comparacao.write_text("Comparamos a chuva diária.\n", encoding="utf-8")
+    monkeypatch.setattr(publicar.config, "ARQUIVO_COMPARACAO_INMET", comparacao)
+    publicar.gerar_pagina(pasta, tmp_path / "site")
+    como = json.loads((tmp_path / "site" / "como-funciona.json").read_text(encoding="utf-8"))
+    assert [h["versao"] for h in como["historico"]] == [versao.id]
+    assert como["comparacao_inmet"] == "Comparamos a chuva diária."
