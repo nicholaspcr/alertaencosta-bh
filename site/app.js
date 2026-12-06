@@ -130,9 +130,9 @@ function preencherLista(dados) {
 
 async function iniciar() {
   try {
-    const resposta = await fetch("estimativas.json", { cache: "no-store" });
-    if (!resposta.ok) {
-      throw new Error(`HTTP ${resposta.status}`);
+    const resposta = await (window.pedidoEstimativas ?? fetch("estimativas.json", { cache: "no-store" }));
+    if (!resposta?.ok) {
+      throw new Error("estimativas indisponíveis");
     }
     const dados = await resposta.json();
     preencherLista(dados);
