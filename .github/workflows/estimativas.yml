@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
-      url: ${{ steps.publicacao.outputs.page_url }}
+      url: ${{ steps.publicacao.outputs.page_url || steps.republicacao.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -45,4 +45,13 @@ jobs:
           path: site
       - id: publicacao
         if: steps.estimar.outcome == 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Esperar antes de repetir a publicação
+        if: steps.publicacao.outcome == 'failure'
+        run: |
+          echo "::warning::Publicação falhou no GitHub Pages; nova tentativa em 60 s."
+          sleep 60
+      - id: republicacao
+        if: steps.publicacao.outcome == 'failure'
         uses: actions/deploy-pages@v5
