@@ -68,7 +68,10 @@ function preencher(dados) {
     el("comparacao-inmet").textContent = dados.comparacao_inmet;
   }
   if (dados.contato) {
-    el("contato").textContent = dados.contato;
+    const link = document.createElement("a");
+    link.href = dados.contato;
+    link.textContent = "página de contato do projeto no GitHub";
+    el("contato").replaceChildren(link, " (é preciso criar uma conta gratuita no GitHub)");
   }
   el("atribuicao").textContent = dados.atribuicao;
 }

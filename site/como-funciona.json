@@ -76,6 +76,6 @@
   }
  ],
  "atribuicao": "Dados meteorológicos: Open-Meteo.com (CC BY 4.0), modelo ECMWF IFS.",
- "contato": null,
+ "contato": "https://github.com/nicholaspcr/alertaencosta-bh/issues",
  "comparacao_inmet": null
 }

@@ -105,7 +105,7 @@ ATRIBUICAO_OPEN_METEO = (
     "Dados meteorológicos: Open-Meteo.com (CC BY 4.0), modelo ECMWF IFS."
 )
 
-CONTATO: str | None = None
+CONTATO: str | None = "https://github.com/nicholaspcr/alertaencosta-bh/issues"
 ARQUIVO_COMPARACAO_INMET = DIR_DADOS / "comparacao_inmet.txt"
 
 AVISO = (
