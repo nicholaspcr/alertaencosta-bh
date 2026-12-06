@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from pathlib import Path
 
 from alertaencosta import config, versoes
+from alertaencosta.atributos import rotulo_faixa
 
 
 def dados_como_funciona(versao: versoes.Versao, historico: list[dict]) -> dict:
@@ -33,12 +35,23 @@ def _comparacao_inmet() -> str | None:
     return arquivo.read_text(encoding="utf-8").strip() if arquivo.exists() else None
 
 
+def gravar_contagens_faixa(versao: versoes.Versao, pasta_site: Path) -> Path:
+    destino = pasta_site / "vistorias-por-faixa.csv"
+    with open(destino, "w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.writer(arquivo, delimiter=";")
+        escritor.writerow(["regional", "faixa_chuva_72h", "vistorias", "versao_modelo"])
+        for regional, contagens in sorted(versao.info["contagens_faixa_72h"].items()):
+            escritor.writerows([regional, rotulo_faixa(i), n, versao.id] for i, n in enumerate(contagens))
+    return destino
+
+
 def gerar_pagina(pasta_modelos: Path = config.DIR_MODELOS,
                  pasta_site: Path = config.DIR_SITE) -> Path:
     versao = versoes.carregar_vigente(pasta_modelos)
     dados = dados_como_funciona(versao, versoes.ler_historico(pasta_modelos))
     destino = pasta_site / "como-funciona.json"
     destino.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    gravar_contagens_faixa(versao, pasta_site)
     return destino
 
 

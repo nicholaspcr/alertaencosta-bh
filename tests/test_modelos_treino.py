@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from alertaencosta import avaliacao, modelos, publicar, treino, versoes
+from alertaencosta import avaliacao, config, modelos, publicar, treino, versoes
+from alertaencosta.atributos import rotulo_faixa
 
 
 def test_ti16_um_comando_gera_versao_com_relatorio(versao_treinada, ambiente_sintetico):
@@ -141,3 +142,19 @@ def test_gerar_pagina_mantem_historico_e_traz_comparacao(versao_treinada, ambien
     como = json.loads((tmp_path / "site" / "como-funciona.json").read_text(encoding="utf-8"))
     assert [h["versao"] for h in como["historico"]] == [versao.id]
     assert como["comparacao_inmet"] == "Comparamos a chuva diária."
+
+
+def test_ti25_csv_traz_as_contagens_usadas_nas_estimativas(versao_treinada, ambiente_sintetico, tmp_path):
+    versao, _ = versao_treinada
+    pasta = tmp_path / "modelos"
+    shutil.copytree(ambiente_sintetico["modelos"] / versao.id, pasta / versao.id)
+    (tmp_path / "site").mkdir()
+    publicar.publicar(versao.id, pasta, tmp_path / "site")
+    tabela = pd.read_csv(tmp_path / "site" / "vistorias-por-faixa.csv", sep=";")
+    assert list(tabela.columns) == ["regional", "faixa_chuva_72h", "vistorias", "versao_modelo"]
+    assert len(tabela) == len(config.REGIONAIS) * len(config.FAIXAS_72H_MM)
+    assert set(tabela["versao_modelo"]) == {versao.id}
+    for regional, contagens in versao.info["contagens_faixa_72h"].items():
+        da_regional = tabela[tabela["regional"] == regional]
+        assert da_regional["vistorias"].tolist() == contagens
+        assert da_regional["faixa_chuva_72h"].tolist() == [rotulo_faixa(i) for i in range(len(contagens))]
