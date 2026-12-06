@@ -45,6 +45,17 @@ function comIdadeConferida(regional, idadeMaximaHoras, agoraMs) {
   };
 }
 
+function explicacao(r, baselineEmUso) {
+  const cerca = Math.round(r.probabilidade * 100);
+  if (baselineEmUso) {
+    return `Nesta época do ano, de cada 100 vistorias feitas nesta regional, cerca de ${cerca} ` +
+      "tiveram risco Alto ou Muito alto. Esse número não muda com a chuva: em chuva forte, " +
+      "fique atento aos sinais de risco.";
+  }
+  return `${FRASES_NIVEL[r.nivel]} De cada 100 vistorias feitas em situação parecida, ` +
+    `cerca de ${cerca} tiveram risco Alto ou Muito alto.`;
+}
+
 function mostrarMotivos(motivos) {
   const lista = el("motivos");
   lista.replaceChildren(
@@ -68,13 +79,13 @@ function mostrarRegional(dados, nome) {
 
   el("titulo-regional").textContent = `Regional ${r.regional}`;
   const nivel = el("nivel");
+  nivel.hidden = calculado && dados.baseline_em_uso;
   nivel.className = `nivel ${calculado ? r.nivel.replace(" ", "-") : "insuficiente"}`;
   nivel.textContent = calculado ? `Nível de atenção: ${r.nivel}` : "Dados insuficientes";
 
   el("explicacao").textContent = calculado
-    ? `${FRASES_NIVEL[r.nivel]} De cada 100 vistorias feitas em situação parecida, ` +
-      `cerca de ${Math.round(r.probabilidade * 100)} tiveram risco Alto ou Muito alto.`
-    : "Não mostramos um nível agora, porque:";
+    ? explicacao(r, dados.baseline_em_uso)
+    : "Não mostramos a estimativa agora, porque:";
   mostrarMotivos(calculado ? [] : r.motivos);
 
   el("probabilidade").textContent = calculado ? porcentagem(r.probabilidade) : "—";
@@ -110,14 +121,15 @@ function celula(tag, texto) {
   return c;
 }
 
-function linhaComparacao(r) {
+function linhaComparacao(r, baselineEmUso) {
   const calculado = r.estado === "calculado";
   const nome = celula("th", r.regional);
   nome.scope = "row";
+  const valor = baselineEmUso ? porcentagem(r.probabilidade) : r.nivel;
   const tr = document.createElement("tr");
   tr.replaceChildren(
     nome,
-    celula("td", calculado ? r.nivel : "dados insuficientes"),
+    celula("td", calculado ? valor : "dados insuficientes"),
     celula("td", textoChuvaCurto(r.chuva_72h_mm)),
   );
   return tr;
@@ -127,7 +139,10 @@ function mostrarComparacao(dados) {
   const agora = Date.now();
   const linhas = [...dados.regionais]
     .sort((a, b) => a.regional.localeCompare(b.regional, "pt-BR"))
-    .map((r) => linhaComparacao(comIdadeConferida(r, dados.idade_maxima_horas, agora)));
+    .map((r) => comIdadeConferida(r, dados.idade_maxima_horas, agora))
+    .map((r) => linhaComparacao(r, dados.baseline_em_uso));
+  el("coluna-comparacao").textContent =
+    dados.baseline_em_uso ? "Probabilidade" : "Nível de atenção";
   el("linhas-comparacao").replaceChildren(...linhas);
   el("comparacao").hidden = false;
 }
