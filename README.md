@@ -28,13 +28,13 @@ make testes        # testes sem rede, com dados sintéticos e respostas gravadas
 
 **Novo lote de vistorias (RF08).** Baixe o CSV do portal da PBH pelo navegador e rode `make lote ARQUIVO=caminho.csv`. Um arquivo com coluna ausente ou desconhecida, nível de risco desconhecido ou regional fora da lista é rejeitado, e a base vigente não muda. Se o cabeçalho vier trocado, informe a ordem real: `python -m alertaencosta.carga_lote arquivo.csv --ordem-colunas cod_vistoria,data,regional,nivel_risco`.
 
-**Retreino (RF09).** `make treino` gera `modelos/<id>/relatorio.md`. Leia o relatório (etapa 7), registre a revisão no fim dele e, se aprovar, rode `make publicar VERSAO=<id>`. Faça commit de `modelos/` e `site/como-funciona.json` e dispare o workflow `estimativas`.
+**Retreino (RF09).** `make treino` gera `modelos/<id>/relatorio.md`. Leia o relatório (etapa 7), registre a revisão no fim dele e, se aprovar, rode `make publicar VERSAO=<id>`. Faça commit de `modelos/`, `site/como-funciona.json` e `site/vistorias-por-faixa.csv` e dispare o workflow `estimativas`.
 
 **Reversão (RNF10).** `make publicar VERSAO=<id-anterior>`, commit e disparo do workflow.
 
-**Recarga manual da chuva (RF07).** Se a execução agendada falhar, dispare o workflow `estimativas` pela aba Actions (`workflow_dispatch`). Para conferir localmente: `make estimar` e `make site`.
+**Recarga manual da chuva (RF07).** Se a execução agendada falhar, dispare o workflow `estimativas` pela aba Actions (`workflow_dispatch`). Ao receber o e-mail de falha do GitHub, dispare a recarga no mesmo dia. Para conferir localmente: `make estimar` e `make site`.
 
-**Comparação com o INMET (D-09).** Baixe os arquivos anuais do INMET (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`), extraia os CSVs da A521 e da F501 e rode `make comparacao ARQUIVOS="arquivo1.CSV arquivo2.CSV ..."`. Depois, `make pagina` atualiza a "Como funciona" sem mudar a versão vigente.
+**Comparação com o INMET (D-09).** Baixe os arquivos anuais do INMET (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`), extraia os CSVs da A521 e da F501 e rode `make comparacao ARQUIVOS="arquivo1.CSV arquivo2.CSV ..."`. Depois, `make pagina` atualiza a "Como funciona" e o CSV de contagens sem mudar a versão vigente.
 
 **Série histórica de chuva.** `make ingestao` baixa de novo a série de 2020-12 a 2025 e grava o hash em `dados/chuva/metadados.json`. Rode antes de um retreino com período novo.
 
@@ -44,7 +44,7 @@ make testes        # testes sem rede, com dados sintéticos e respostas gravadas
 2. Em *Settings → Pages*, escolha *Source: GitHub Actions*.
 3. Publique uma versão (`make publicar VERSAO=...`), faça commit e dispare o workflow `estimativas`.
 
-O workflow roda a cada hora (a Arquitetura previa 3 horas; o motivo está em `docs/decisoes.md`). Se a coleta no Open-Meteo falhar (o IP compartilhado dos runners do GitHub às vezes recebe HTTP 429 ou timeout), cada chamada é repetida até 3 vezes; persistindo a falha, a execução termina com aviso, sem publicar, e a página mantém a última estimativa. A execução só falha (e o GitHub manda e-mail) quando a página publicada passa de 24 horas sem atualização. O GitHub desativa agendamentos depois de 60 dias sem atividade em repositório público: confira o histórico de execuções toda semana. Se o agendamento parar, a página passa sozinha a "dados insuficientes" depois de 48 horas.
+O workflow roda a cada hora (a Arquitetura previa 3 horas; o motivo está em `docs/decisoes.md`). Se a coleta no Open-Meteo falhar (o IP compartilhado dos runners do GitHub às vezes recebe HTTP 429 ou timeout), cada chamada é repetida até 3 vezes; persistindo a falha, a execução termina com aviso, sem publicar, e a página mantém a última estimativa. Se o GitHub Pages falhar ao publicar, a execução espera 60 segundos e tenta mais uma vez. A execução só falha (e o GitHub manda e-mail) quando a segunda tentativa de publicação falha ou quando a página publicada passa de 24 horas sem atualização. O GitHub desativa agendamentos depois de 60 dias sem atividade em repositório público: confira o histórico de execuções toda semana. Se o agendamento parar, a página passa sozinha a "dados insuficientes" depois de 48 horas.
 
 ## Dados e licenças
 

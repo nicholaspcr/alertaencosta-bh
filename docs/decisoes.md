@@ -27,9 +27,18 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 - **Repetição:** cada chamada tenta até 3 vezes, com esperas de 10 s e 30 s, em erro de rede e em HTTP 429 ou 5xx.
 - **Falha de coleta não derruba a execução:** o passo de estimativa pode falhar sem falhar a execução; nesse caso nada é publicado e a página mantém a última estimativa (RNF03). A linha de log com `"sucesso": false` continua registrando a falha (RF07).
 - **Tentativa a cada hora (15/11/2026):** a coleta passou de 3 em 3 horas para toda hora. Cada execução roda num runner com outro IP, então mais execuções dão mais chances de passar pelo bloqueio do Open-Meteo. O GitHub também atrasa e descarta parte dos agendamentos (cerca de 3 execuções por dia em vez de 8 entre 08 e 12/11). São até 48 chamadas por dia, bem abaixo do limite de 10.000. A Arquitetura previa 3 horas; a estimativa continua sendo recalculada sempre que a coleta funciona.
+- **Nova tentativa de publicação (06/12/2026):** se o passo do GitHub Pages falhar (como em "No artifacts named github-pages"), a execução espera 60 s e tenta publicar mais uma vez. Se a segunda tentativa falhar, a execução falha e o GitHub manda e-mail.
 - **Alerta só quando importa:** depois de uma coleta com falha, a execução confere a idade da página publicada e falha se ela passar de 24 horas, um dia antes de a página passar sozinha a "dados insuficientes" (48 h).
 - **Balanço de 07/11 a 06/12/2026:** 84 execuções com linha de log (79 agendadas e 5 manuais). A coleta funcionou em 66 (79%) e falhou em 18. Das 66, 5 calcularam a estimativa mas não publicaram, por erro do próprio GitHub Pages no passo de publicação ("No artifacts named github-pages"). Mesmo com o agendamento de hora em hora, o GitHub executou cerca de 3 por dia, e só 1 por dia entre 30/11 e 03/12.
 - **Página parada de 30/11 a 04/12/2026:** sem publicação entre 30/11 03h25 UTC e 04/12 14h48 UTC (cerca de 107 h), pela soma de falhas de publicação do GitHub, falhas de coleta do Open-Meteo e poucas execuções agendadas. A página continuou no ar e, pela regra do navegador, ficou em "dados insuficientes" depois de 48 h. O alerta por e-mail disparou em 01, 03 e 04/12. Nenhuma recarga manual foi feita no período. Para a próxima entrega: repetir a publicação quando o GitHub falhar e disparar a recarga manual assim que o e-mail chegar.
+
+## Página (06/12/2026, depois dos testes TU-10 a TU-12)
+
+- **Pedido antecipado das estimativas:** um *script* de uma linha no `<head>` pede o `estimativas.json` junto com o CSS e o `app.js`, e não depois deles. No perfil "3G" do DevTools (2 s por requisição, 400 kbit/s), a estimativa passou de 6,2 s para 4,2 s. Os outros perfis também melhoraram: 3G do Lighthouse de 3,5 s para 2,4 s; padrão de celular do Lighthouse de 1,8 s para 1,2 s.
+- **Aviso dentro de uma região da página:** o `aside` do aviso perdeu o `role="note"` e passou a ser uma região complementar. Era a única recomendação de boa prática do axe.
+- **Canal da URBEL:** a página dizia "URBEL, pela Prefeitura: 156". As páginas da PBH conferidas em 06/12/2026 (notícia de 18/03/2026 e perguntas frequentes da URBEL, atualizadas em 20/05/2026) indicam o Disque Vistoria da URBEL, (31) 3277-6409, em dias úteis das 8h às 12h e das 13h às 17h, e o 199 fora desse horário. Nenhuma das duas menciona o 156. O segundo número das perguntas frequentes (98888-3279) não entrou, porque a página não diz o que ele é.
+- **Tabela das nove regionais (RF11):** fica fechada, abaixo da consulta individual, e mostra só o nível e a chuva de 72 h, em ordem alfabética, para não virar *ranking*. A coluna de probabilidade ficou de fora: o requisito pede a comparação pelo nível, e com ela a tabela não cabia em 360 px.
+- **CSV das contagens (RF12):** `site/vistorias-por-faixa.csv`, gerado por `make pagina` e `make publicar` a partir da versão vigente. Traz, por regional e faixa de chuva de 72 h, o número de vistorias usado na regra das 30 vistorias e mostrado na página. Separador ponto e vírgula, para abrir direto em planilha configurada em português.
 
 ## Comparação com os pluviômetros do INMET (D-09, 06/12/2026)
 
@@ -74,5 +83,4 @@ Treino com 5.877 vistorias (2021–2024) e teste com 1.342 (2025). No teste: bas
 
 ## Pendências do time
 
-- Canal de contato (RF10): publicado em 06/12/2026 como as Issues do repositório no GitHub, que são públicas, gratuitas e não expõem e-mail pessoal. Exige conta no GitHub, o que é uma barreira para moradores; reavaliar com os leitores externos. Falta o teste de envio e resposta (TU-14).
-- Conferir o canal da URBEL na página (hoje: telefone 156 da Prefeitura).
+- Canal de contato (RF10): publicado em 06/12/2026 como as Issues do repositório no GitHub, que são públicas, gratuitas e não expõem e-mail pessoal. Exige conta no GitHub, o que é uma barreira para moradores; reavaliar com os leitores externos. O teste de envio e resposta (TU-14) foi dispensado pelo time, porque o canal é o sistema de Issues do próprio GitHub.
