@@ -87,7 +87,8 @@ function mostrarRegional(dados, nome) {
   el("vistorias").textContent = `${r.vistorias_na_faixa} (chuva de ${r.faixa_72h} em 72 horas)`;
   el("nota-chuva").textContent =
     `Chuva estimada por modelo meteorológico no ponto ${r.ponto_chuva}, ` +
-    `não medida em pluviômetro. Última leitura: ${r.ultima_leitura ? dataHora(r.ultima_leitura) : "—"}.`;
+    "não medida em pluviômetro. Em dias de chuva forte, costuma marcar menos que o pluviômetro. " +
+    `Última leitura: ${r.ultima_leitura ? dataHora(r.ultima_leitura) : "—"}.`;
   el("nota-baseline").hidden = !dados.baseline_em_uso;
   el("resultado").hidden = false;
 }
