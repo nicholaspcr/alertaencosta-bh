@@ -19,6 +19,7 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 - **Fim da janela na produção:** termina na última leitura válida do ponto, e não no instante da execução (TI-07). Na prática, a API do Open-Meteo preenche todas as horas passadas até o momento da consulta, então a regra de 48 h quase só dispara quando o agendamento para; nesse caso, quem aplica a regra é a própria página, no navegador.
 - **Acumulado com hora ausente ou descartada:** a chuva de 24 h ou 72 h sai como `null` (a página mostra "—"), nunca como um valor menor ou como "Não choveu". O mesmo vale na página quando a última leitura passa de 48 h.
 - **Regra dos 10% de horas ausentes:** vale para as janelas de 72 h, 7 dias e 30 dias (D-07). A janela de 24 h está contida na de 72 h e não tem regra própria. **A CONFIRMAR** o limite de 10%.
+  - Revisão de 06/12/2026: a série histórica de 2021–2025 não tem nenhuma hora ausente, então a regra nunca disparou no treino. Ela só protege a operação, e o valor exato pesa pouco.
 - **Leitura acima do máximo histórico:** é descartada (RNF12). Como o máximo do modelo meteorológico é baixo (23,5 mm/h na A521 e 34,3 mm/h na F501, 2021–2025), uma chuva extrema real seria descartada e o acumulado ficaria menor. Para não mostrar nível baixo num dia de chuva forte, a regional do ponto passa a "dados insuficientes" se houver leitura acima do máximo nas últimas 72 h. Regra a mais, no espírito de RF03.
 
 ## Operação no GitHub Actions
@@ -38,6 +39,7 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 - **Aviso dentro de uma região da página:** o `aside` do aviso perdeu o `role="note"` e passou a ser uma região complementar. Era a única recomendação de boa prática do axe.
 - **Canal da URBEL:** a página dizia "URBEL, pela Prefeitura: 156". As páginas da PBH conferidas em 06/12/2026 (notícia de 18/03/2026 e perguntas frequentes da URBEL, atualizadas em 20/05/2026) indicam o Disque Vistoria da URBEL, (31) 3277-6409, em dias úteis das 8h às 12h e das 13h às 17h, e o 199 fora desse horário. Nenhuma das duas menciona o 156. O segundo número das perguntas frequentes (98888-3279) não entrou, porque a página não diz o que ele é.
 - **Tabela das nove regionais (RF11):** fica fechada, abaixo da consulta individual, e mostra só o nível e a chuva de 72 h, em ordem alfabética, para não virar *ranking*. A coluna de probabilidade ficou de fora: o requisito pede a comparação pelo nível, e com ela a tabela não cabia em 360 px.
+- **Sem nível de atenção enquanto o baseline estiver em uso (06/12/2026):** com o baseline, o nível depende só da regional e do mês. Centro-Sul, Noroeste, Oeste e Venda Nova ficariam "habitual" o ano todo, mesmo num temporal; Norte ficaria "muito elevado" em janeiro e outubro, e Leste "elevado" em julho e agosto, meses secos. Isso pode tranquilizar em dia de chuva forte e funciona como *ranking* de regionais. Enquanto `baseline_em_uso` for verdadeiro, a página mostra só a probabilidade, diz que ela não muda com a chuva, e a tabela das nove regionais troca a coluna de nível pela de probabilidade. O `estimativas.json` continua trazendo o nível, e ele volta à página sozinho quando um modelo com chuva for publicado. Com isso, RF01 fica parcial até lá.
 - **CSV das contagens (RF12):** `site/vistorias-por-faixa.csv`, gerado por `make pagina` e `make publicar` a partir da versão vigente. Traz, por regional e faixa de chuva de 72 h, o número de vistorias usado na regra das 30 vistorias e mostrado na página. Separador ponto e vírgula, para abrir direto em planilha configurada em português.
 
 ## Comparação com os pluviômetros do INMET (D-09, 06/12/2026)
@@ -67,6 +69,8 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 
 Ponto mais próximo do centro aproximado de cada regional: Barreiro, Centro-Sul e Oeste usam F501 (Cercadinho); Leste, Nordeste, Noroeste, Norte, Pampulha e Venda Nova usam A521 (Pampulha). Leste fica quase à mesma distância dos dois.
 
+Revisão de 06/12/2026: a escolha pesa pouco. Em 2021–2025, a chuva de 72 h dos dois pontos tem correlação de 0,97 e cai na mesma faixa em 92% das horas.
+
 ## Modelo
 
 - **Semente:** 20261206. **Grade de C:** 0,01; 0,1; 1; 10, escolhido pelo menor Brier médio na validação em janela crescente.
@@ -75,7 +79,9 @@ Ponto mais próximo do centro aproximado de cada regional: Barreiro, Centro-Sul 
 - **M-06 (monotonia):** grade de chuva com 24 h = x, 72 h = 1,5x, 7 dias = 2x, 30 dias = 3x e dias de chuva = min(⌊x/10⌋, 7). Um candidato com queda de probabilidade na grade não é escolhido.
 - **Modelo publicado:** o mesmo treinado em 2021–2024 e avaliado em 2025. Não há reajuste com 2025 antes da publicação.
 - **Faixas de chuva de 72 h para contar vistorias (RF02, RF03):** 0–10, 10–30, 30–60, 60–100 e 100 mm ou mais. **A CONFIRMAR.**
+  - Revisão de 06/12/2026: as faixas acompanham a distribuição da chuva (72%, 17%, 8%, 2,4% e 0,5% das horas de 2021–2025). Com a regra das 30 vistorias, a página passa a "dados insuficientes" em 10,6% das horas na Pampulha, 2,9% no Noroeste e menos de 1% nas outras regionais, sempre com chuva forte. Mantidas: nesses momentos, é melhor não mostrar estimativa do que mostrar uma tranquilizadora.
 - **Profundidade 4 da árvore, 200 réplicas de bootstrap e limiares P75/P95:** como na Arquitetura. **A CONFIRMAR** com os dados.
+  - Revisão de 06/12/2026: a profundidade 4 fica (a árvore perdeu e falhou na M-06). No próximo retreino, usar 1.000 réplicas, que estabilizam as pontas do intervalo e custam poucos segundos. Os limiares P75/P95 só fazem sentido com um modelo que usa a chuva (ver "Sem nível de atenção enquanto o baseline estiver em uso").
 
 ## Primeiro treino com dados reais (07/11/2026)
 
