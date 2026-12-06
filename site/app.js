@@ -101,7 +101,8 @@ function mostrarProcedencia(dados) {
   el("atribuicao").textContent = dados.atribuicao;
 }
 
-const textoChuvaCurto = (mm) => (mm === null || mm === undefined ? "—" : `${mm.toLocaleString("pt-BR")} mm`);
+const textoChuvaCurto = (mm) =>
+  mm === null || mm === undefined ? "—" : `${mm.toLocaleString("pt-BR")} mm`;
 
 function celula(tag, texto) {
   const c = document.createElement(tag);
@@ -160,7 +161,8 @@ function preencherLista(dados) {
 
 async function iniciar() {
   try {
-    const resposta = await (window.pedidoEstimativas ?? fetch("estimativas.json", { cache: "no-store" }));
+    const resposta = await (window.pedidoEstimativas ??
+      fetch("estimativas.json", { cache: "no-store" }));
     if (!resposta?.ok) {
       throw new Error("estimativas indisponíveis");
     }
