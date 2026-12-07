@@ -14,6 +14,7 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 
 ## Chuva
 
+- **Fonte da chuva recente (19/10/2026):** o INMET negou a chave de acesso à API. O endpoint público por estação e período responde HTTP 204, sem dados. Por isso a chuva vem do Open-Meteo (ECMWF IFS) nos pontos da A521 e da F501; só o adaptador da `FonteChuva` mudou. A A572 (Santo Agostinho), prevista na Lista de Requisitos, saiu junto. Os arquivos anuais do INMET continuam servindo para a comparação D-09.
 - **Convenção de tempo:** o valor horário do Open-Meteo no rótulo T é a chuva de (T−1 h, T]. Uma janela de N horas que termina em `fim` soma os rótulos em (fim − N h, fim]. Para uma vistoria, `fim` é a meia-noite local do dia da vistoria, então a janela termina às 23h59 da véspera.
 - **Janela de 30 dias:** a leitura recente pede 32 dias passados (`past_days=32`), e não 3, para calcular os atributos de 7 e 30 dias. Continua sendo 1 chamada por ponto e por execução (cerca de 16 por dia).
 - **Fim da janela na produção:** termina na última leitura válida do ponto, e não no instante da execução (TI-07). Na prática, a API do Open-Meteo preenche todas as horas passadas até o momento da consulta, então a regra de 48 h quase só dispara quando o agendamento para; nesse caso, quem aplica a regra é a própria página, no navegador.
