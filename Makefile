@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: instalar testes ingestao treino publicar pagina comparacao estimar site lote
+.PHONY: instalar testes ingestao treino publicar pagina comparacao estimar site lote bairros
 
 instalar:
 	python3.13 -m venv .venv
@@ -8,6 +8,9 @@ instalar:
 
 testes:
 	$(PY) -m pytest -q --cov=alertaencosta --cov-report=term-missing
+
+bairros:
+	$(PY) -m alertaencosta.bairros $(BAIRROS) $(REGIONAIS)
 
 ingestao:
 	$(PY) -m alertaencosta.ingestao_chuva
