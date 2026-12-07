@@ -4,56 +4,106 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AlertaEncosta BH</title>
-  <meta name="description" content="Estimativa estatística de atenção a risco geológico associado à chuva, por regional de Belo Horizonte.">
+  <meta name="description" content="Mostra quando a Prefeitura costuma encontrar mais risco de deslizamento em cada regional de Belo Horizonte, para o morador ficar atento aos sinais de perigo.">
+  <meta name="theme-color" content="#7a2e26">
   <script>window.pedidoEstimativas = fetch("estimativas.json", { cache: "no-store" }).catch(() => null);</script>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
   <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="topo">
     <h1>AlertaEncosta BH</h1>
-    <p class="subtitulo">Chuva recente e risco geológico, por regional de Belo Horizonte</p>
+    <p class="subtitulo">Mostra quando a Prefeitura costuma encontrar mais risco de deslizamento na sua região de BH, para você ficar atento aos sinais de perigo.</p>
   </header>
 
   <aside class="aviso" aria-label="Aviso e canais oficiais">
-    <p><strong>Não é alerta oficial nem laudo técnico.</strong> É uma estimativa estatística feita a partir de vistorias antigas.</p>
-    <p>Em emergência ou se notar trincas, estalos ou água brotando do chão:
-      <strong>Defesa Civil: <a href="tel:199">199</a></strong>.
-      Para pedir vistoria em dias úteis, das 8h às 17h:
-      <strong>Disque Vistoria da URBEL: <a href="tel:+553132776409">(31) 3277-6409</a></strong>.</p>
+    <a class="ligar" href="tel:199">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      <span class="ligar-texto">Emergência: ligue 199<small>Defesa Civil, 24 horas por dia</small></span>
+    </a>
+    <div class="aviso-texto">
+      <p><strong>Não é alerta oficial nem laudo técnico.</strong> É uma estimativa estatística feita a partir de vistorias antigas.</p>
+      <p>Para pedir vistoria em dias úteis, das 8h às 17h: Disque Vistoria da URBEL,
+        <a class="telefone" href="tel:+553132776409">(31) 3277-6409</a>.</p>
+    </div>
   </aside>
 
   <main>
-    <label for="regional" class="rotulo-campo">Escolha a sua regional</label>
-    <select id="regional" disabled>
-      <option value="">Carregando…</option>
-    </select>
+    <div class="busca">
+      <label for="busca" class="rotulo-campo">Seu bairro ou regional</label>
+      <p id="dica-busca" class="dica">Digite o nome do bairro ou da vila, ou toque no campo para ver as nove regionais.</p>
+      <div class="campo">
+        <input id="busca" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+          aria-controls="sugestoes" aria-describedby="dica-busca" autocomplete="off" autocapitalize="words"
+          spellcheck="false" enterkeyhint="search" placeholder="Carregando…" disabled>
+        <button type="button" id="limpar" class="limpar" hidden>Limpar</button>
+      </div>
+      <ul id="sugestoes" class="sugestoes" role="listbox" aria-label="Bairros e regionais" hidden></ul>
+    </div>
 
-    <section id="resultado" aria-live="polite" hidden>
+    <section id="resultado" class="resultado" aria-live="polite" hidden>
       <h2 id="titulo-regional"></h2>
+      <p id="nota-bairro" class="nota-bairro" hidden></p>
+      <p id="atualizado" class="atualizado"></p>
       <p id="nivel" class="nivel"></p>
-      <p id="explicacao"></p>
+
+      <div id="medidor" class="medidor">
+        <p class="medidor-rotulo">Chance de a vistoria dar risco alto ou muito alto</p>
+        <p id="valor" class="medidor-valor"></p>
+        <div class="barra" aria-hidden="true"><span id="barra-cheia"></span></div>
+      </div>
+      <p id="explicacao" class="frase"></p>
+      <p id="margem" class="margem"></p>
       <ul id="motivos" class="motivos" hidden></ul>
 
+      <p id="nota-baseline" class="nota destaque" hidden>
+        Este número não muda com a chuva. Nesta versão, a conta usa só a regional e o mês do ano,
+        porque nos testes o modelo que considera a chuva não foi melhor que essa referência simples.
+        Em chuva forte, fique atento aos sinais de perigo abaixo.
+      </p>
+
       <dl class="evidencias">
-        <dt>Probabilidade</dt><dd id="probabilidade"></dd>
-        <dt>Faixa de incerteza</dt><dd id="intervalo"></dd>
-        <dt>Chuva nas últimas 24 horas</dt><dd id="chuva24"></dd>
-        <dt>Chuva nas últimas 72 horas</dt><dd id="chuva72"></dd>
-        <dt>Vistorias com chuva parecida</dt><dd id="vistorias"></dd>
+        <div><dt>Chuva nas últimas 24 horas</dt><dd id="chuva24"></dd></div>
+        <div><dt>Chuva nas últimas 72 horas</dt><dd id="chuva72"></dd></div>
+        <div><dt>Vistorias com chuva parecida</dt><dd id="vistorias"></dd></div>
       </dl>
       <p id="nota-chuva" class="nota"></p>
-      <p id="nota-baseline" class="nota destaque" hidden>
-        Nesta versão, a estimativa usa só a regional e o mês do ano, porque nos testes o modelo
-        que considera a chuva não foi melhor que essa referência simples. Por isso a página não
-        mostra um nível de atenção: ele não mudaria com a chuva.
-      </p>
+
+      <button type="button" id="compartilhar" class="botao" hidden>Compartilhar esta regional</button>
+      <p id="retorno-compartilhar" class="nota" role="status"></p>
     </section>
 
     <p id="erro" class="erro" role="alert" hidden></p>
 
+    <section class="sinais" aria-labelledby="titulo-sinais">
+      <h2 id="titulo-sinais">Sinais de perigo</h2>
+      <p>Se notar um destes sinais, principalmente se ele aparecer de repente ou piorar com a chuva,
+        <strong>saia do local e ligue para a Defesa Civil: <a href="tel:199">199</a></strong>,
+        24 horas por dia.</p>
+      <ul class="lista-sinais">
+        <li>Trincas e rachaduras em paredes, pisos e muros</li>
+        <li>Muro estufado, inclinado ou fora do lugar</li>
+        <li>Fendas ou afundamentos no terreno</li>
+        <li>Água minando no chão ou na base do barranco</li>
+        <li>Portas e janelas que começam a emperrar de repente</li>
+        <li>Árvores, postes, muros ou barrancos inclinando</li>
+        <li>Pequenos deslizamentos e terra se soltando</li>
+        <li>Estalos ou ruídos estranhos na casa</li>
+      </ul>
+      <p>Não tente consertar muro ou barranco por conta própria. Para resgate imediato, ligue para os
+        Bombeiros: <a href="tel:193">193</a>.</p>
+      <p>Para receber os alertas da Defesa Civil por SMS, envie o CEP da sua casa para
+        <a href="sms:40199">40199</a>. É grátis.</p>
+      <p class="fonte">Fonte: <a href="https://prefeitura.pbh.gov.br/noticias/defesa-civil-de-bh-alerta-populacao-sobre-sinais-de-risco-geologico-neste-periodo-chuvoso">Defesa Civil de Belo Horizonte</a>, 18/11/2026.</p>
+    </section>
+
     <details id="comparacao" class="comparacao" hidden>
       <summary>Ver as nove regionais lado a lado</summary>
-      <div class="tabela-rolavel">
+      <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Nove regionais lado a lado">
         <table>
           <caption>Mesmas estimativas da consulta individual, em ordem alfabética.</caption>
           <thead>
@@ -70,7 +120,5 @@
     <p id="procedencia"></p>
     <p id="atribuicao"></p>
   </footer>
-
-  <script src="app.js" defer></script>
 </body>
 </html>

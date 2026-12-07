@@ -43,6 +43,14 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 - **Sem nível de atenção enquanto o baseline estiver em uso (06/12/2026):** com o baseline, o nível depende só da regional e do mês. Centro-Sul, Noroeste, Oeste e Venda Nova ficariam "habitual" o ano todo, mesmo num temporal; Norte ficaria "muito elevado" em janeiro e outubro, e Leste "elevado" em julho e agosto, meses secos. Isso pode tranquilizar em dia de chuva forte e funciona como *ranking* de regionais. Enquanto `baseline_em_uso` for verdadeiro, a página mostra só a probabilidade, diz que ela não muda com a chuva, e a tabela das nove regionais troca a coluna de nível pela de probabilidade. O `estimativas.json` continua trazendo o nível, e ele volta à página sozinho quando um modelo com chuva for publicado. Com isso, RF01 fica parcial até lá.
 - **CSV das contagens (RF12):** `site/vistorias-por-faixa.csv`, gerado por `make pagina` e `make publicar` a partir da versão vigente. Traz, por regional e faixa de chuva de 72 h, o número de vistorias usado na regra das 30 vistorias e mostrado na página. Separador ponto e vírgula, para abrir direto em planilha configurada em português.
 
+## Página: nova interface (06/12/2026)
+
+Feita depois do PDF de entrega; as capturas e o TU-12 do PDF mostram a versão anterior.
+
+- **Busca por bairro:** `site/bairros.json` (gerado por `make bairros`) liga cada bairro à regional, a partir das bases "Bairro Popular" e "Região Administrativa" 2022 da PBH. Só serve para achar a regional; nada é mostrado por bairro (RNF14).
+- **Resultado:** porcentagem com barra e frase por extenso, sinais de perigo da Defesa Civil (18/11/2026), botão de compartilhar e última regional lembrada no navegador.
+- **Fonte:** Atkinson Hyperlegible Next, pelo Google Fonts. É a única requisição a terceiros (exceção ao RNF06).
+
 ## Comparação com os pluviômetros do INMET (D-09, 06/12/2026)
 
 - **Fonte:** arquivos anuais do INMET de 2021 a 2025 (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`), estações A521 e F501. O download exige User-Agent de navegador. Os arquivos não ficam no repositório; sha256 dos ZIPs baixados em 06/12/2026:
