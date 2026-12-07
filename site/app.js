@@ -95,7 +95,9 @@ function mostrarRegional(dados, nome) {
     : "—";
   el("chuva24").textContent = textoChuva(r.chuva_24h_mm, 24);
   el("chuva72").textContent = textoChuva(r.chuva_72h_mm, 72);
-  el("vistorias").textContent = `${r.vistorias_na_faixa} (chuva de ${r.faixa_72h} em 72 horas)`;
+  el("vistorias").textContent = r.chuva_72h_mm === null
+    ? "—"
+    : `${r.vistorias_na_faixa} (chuva de ${r.faixa_72h} em 72 horas)`;
   el("nota-chuva").textContent =
     `Chuva estimada por modelo meteorológico no ponto ${r.ponto_chuva}, ` +
     "não medida em pluviômetro. Em dias de chuva forte, costuma marcar menos que o pluviômetro. " +
