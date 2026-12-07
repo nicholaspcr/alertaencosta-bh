@@ -14,6 +14,7 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 
 ## Chuva
 
+- **Fonte da chuva recente (19/10/2026):** o INMET negou a chave de acesso à API. O endpoint público por estação e período responde HTTP 204, sem dados. Por isso a chuva vem do Open-Meteo (ECMWF IFS) nos pontos da A521 e da F501; só o adaptador da `FonteChuva` mudou. A A572 (Santo Agostinho), prevista na Lista de Requisitos, saiu junto. Os arquivos anuais do INMET continuam servindo para a comparação D-09.
 - **Convenção de tempo:** o valor horário do Open-Meteo no rótulo T é a chuva de (T−1 h, T]. Uma janela de N horas que termina em `fim` soma os rótulos em (fim − N h, fim]. Para uma vistoria, `fim` é a meia-noite local do dia da vistoria, então a janela termina às 23h59 da véspera.
 - **Janela de 30 dias:** a leitura recente pede 32 dias passados (`past_days=32`), e não 3, para calcular os atributos de 7 e 30 dias. Continua sendo 1 chamada por ponto e por execução (cerca de 16 por dia).
 - **Fim da janela na produção:** termina na última leitura válida do ponto, e não no instante da execução (TI-07). Na prática, a API do Open-Meteo preenche todas as horas passadas até o momento da consulta, então a regra de 48 h quase só dispara quando o agendamento para; nesse caso, quem aplica a regra é a própria página, no navegador.
@@ -41,6 +42,14 @@ Decisões tomadas na implementação que a Arquitetura, a Lista de Requisitos ou
 - **Tabela das nove regionais (RF11):** fica fechada, abaixo da consulta individual, e mostra só o nível e a chuva de 72 h, em ordem alfabética, para não virar *ranking*. A coluna de probabilidade ficou de fora: o requisito pede a comparação pelo nível, e com ela a tabela não cabia em 360 px.
 - **Sem nível de atenção enquanto o baseline estiver em uso (06/12/2026):** com o baseline, o nível depende só da regional e do mês. Centro-Sul, Noroeste, Oeste e Venda Nova ficariam "habitual" o ano todo, mesmo num temporal; Norte ficaria "muito elevado" em janeiro e outubro, e Leste "elevado" em julho e agosto, meses secos. Isso pode tranquilizar em dia de chuva forte e funciona como *ranking* de regionais. Enquanto `baseline_em_uso` for verdadeiro, a página mostra só a probabilidade, diz que ela não muda com a chuva, e a tabela das nove regionais troca a coluna de nível pela de probabilidade. O `estimativas.json` continua trazendo o nível, e ele volta à página sozinho quando um modelo com chuva for publicado. Com isso, RF01 fica parcial até lá.
 - **CSV das contagens (RF12):** `site/vistorias-por-faixa.csv`, gerado por `make pagina` e `make publicar` a partir da versão vigente. Traz, por regional e faixa de chuva de 72 h, o número de vistorias usado na regra das 30 vistorias e mostrado na página. Separador ponto e vírgula, para abrir direto em planilha configurada em português.
+
+## Página: nova interface (06/12/2026)
+
+Feita depois do PDF de entrega; as capturas e o TU-12 do PDF mostram a versão anterior.
+
+- **Busca por bairro:** `site/bairros.json` (gerado por `make bairros`) liga cada bairro à regional, a partir das bases "Bairro Popular" e "Região Administrativa" 2022 da PBH. Só serve para achar a regional; nada é mostrado por bairro (RNF14).
+- **Resultado:** porcentagem com barra e frase por extenso, sinais de perigo da Defesa Civil (18/11/2026), botão de compartilhar e última regional lembrada no navegador.
+- **Fonte:** Atkinson Hyperlegible Next, pelo Google Fonts. É a única requisição a terceiros (exceção ao RNF06).
 
 ## Comparação com os pluviômetros do INMET (D-09, 06/12/2026)
 

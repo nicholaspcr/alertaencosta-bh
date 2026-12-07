@@ -36,6 +36,8 @@ make testes        # testes sem rede, com dados sintéticos e respostas gravadas
 
 **Comparação com o INMET (D-09).** Baixe os arquivos anuais do INMET (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`), extraia os CSVs da A521 e da F501 e rode `make comparacao ARQUIVOS="arquivo1.CSV arquivo2.CSV ..."`. Depois, `make pagina` atualiza a "Como funciona" e o CSV de contagens sem mudar a versão vigente.
 
+**Busca por bairro.** Baixe do portal da PBH os CSVs "Bairro Popular" e "Região Administrativa" de 2022 (o de 2025 já tem a regional Hipercentro, que as vistorias não usam) e rode `make bairros BAIRROS=bairro_popular.csv REGIONAIS=regional_2022.csv`. O resultado vai para `site/bairros.json`.
+
 **Série histórica de chuva.** `make ingestao` baixa de novo a série de 2020-12 a 2025 e grava o hash em `dados/chuva/metadados.json`. Rode antes de um retreino com período novo.
 
 ## Publicação no GitHub Pages

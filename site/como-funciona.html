@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Como funciona — AlertaEncosta BH</title>
+  <meta name="theme-color" content="#7a2e26">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -34,6 +39,10 @@
         9 km), obtida no <a href="https://open-meteo.com">Open-Meteo</a>, nos pontos das estações
         Pampulha (A521) e Cercadinho (F501) do INMET. A página tenta buscar a chuva nova a cada
         hora; o horário da última leitura aparece junto de cada estimativa.</li>
+      <li><strong>Bairros:</strong> a busca por bairro usa as bases “Bairro Popular” e “Região
+        Administrativa” (2022) do Portal de Dados Abertos da PBH, só para descobrir a regional. Um
+        bairro na divisa aparece com as duas regionais. A página não mostra nenhuma estimativa por
+        bairro ou vila.</li>
     </ul>
     <p id="mapeamento"></p>
 
@@ -59,7 +68,7 @@
       colunas separadas por ponto e vírgula).</p>
 
     <h2 id="titulo-explicacao">Pesos do modelo</h2>
-    <div class="tabela-rolavel"><table id="explicacao"></table></div>
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-labelledby="titulo-explicacao"><table id="explicacao"></table></div>
 
     <h2>Limitações e vieses que reconhecemos</h2>
     <ol>
@@ -82,7 +91,7 @@
       por regional no relatório de cada versão.</p>
 
     <h2>Histórico de versões</h2>
-    <div class="tabela-rolavel"><table id="historico"></table></div>
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Histórico de versões"><table id="historico"></table></div>
 
     <h2>Contato</h2>
     <p>Dúvidas, correções e contestações: <span id="contato">canal de contato a definir pelo time</span>.</p>
